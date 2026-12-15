@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin | DJ Marlin Event</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:#06030f;color:#f3effc;font:16px/1.5 system-ui,sans-serif;padding:20px;max-width:720px;margin:0 auto}
+h1{font-size:1.4rem;margin-bottom:18px}
+h2{font-size:1.05rem;margin:28px 0 10px;color:#22d3ee}
+label{display:block;margin:12px 0 4px;color:#a79cc4;font-size:.9rem}
+input,textarea{width:100%;background:#110a24;color:#f3effc;border:1.5px solid #2a1d4d;border-radius:10px;padding:11px;font:inherit}
+textarea{min-height:90px}
+button{background:linear-gradient(90deg,#8b5cf6,#e879f9);color:#fff;border:0;border-radius:10px;padding:12px 20px;font:600 1rem system-ui;cursor:pointer}
+button.sm{padding:8px 14px;font-size:.9rem}
+button.del{background:#7f1d3a}
+.row{display:flex;gap:10px;align-items:center}
+.row>*:first-child{flex:1}
+.ph{display:flex;gap:12px;align-items:center;background:#110a24;border:1px solid #2a1d4d;border-radius:12px;padding:10px;margin-bottom:10px}
+.ph img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.ph input{flex:1}
+#logoPrev{width:120px;background:#000;border-radius:10px;margin-top:8px}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#22d3ee;color:#001;padding:11px 18px;border-radius:10px;font-weight:600;display:none;z-index:9}
+#login{max-width:340px;margin:20vh auto 0}
+#app{display:none}
+.hint{font-size:.82rem;color:#7d72a0}
+a{color:#22d3ee}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>Admin: DJ Marlin Event</h1>
+  <label for="code">Kodi</label>
+  <input type="password" id="code" autocomplete="current-password">
+  <p id="lerr" style="color:#ff8fa3;margin:10px 0"></p>
+  <button id="enter">Hyr</button>
+</div>
+
+<div id="app">
+  <div class="row"><h1>Admin</h1><a href="/" target="_blank">Shiko faqen</a></div>
+
+  <h2>Logo</h2>
+  <img id="logoPrev" alt="Logo">
+  <label for="logoFile">Ngarko logo të re</label>
+  <input type="file" id="logoFile" accept="image/*">
+
+  <h2>Të dhënat</h2>
+  <label for="name">Emri</label><input id="name">
+  <label for="bio">Bio (nga Instagrami)</label><textarea id="bio"></textarea>
+  <label for="services">Shërbimet (të ndara me presje)</label><textarea id="services"></textarea>
+  <label for="message">Mesazhi i rezervimit</label><textarea id="message"></textarea>
+  <p class="hint">Përdor {data} dhe {lloji}. Ato zëvendësohen automatikisht me zgjedhjen e klientit.</p>
+  <label for="phone">Numri që shfaqet</label><input id="phone">
+  <label for="whatsapp">Numri i WhatsApp (me prefiks, pa +, p.sh. 355682120820)</label><input id="whatsapp" inputmode="numeric">
+  <label for="instagram">Instagram (pa @)</label><input id="instagram">
+  <label for="tiktok">TikTok (pa @)</label><input id="tiktok">
+  <p style="margin-top:16px"><button id="save">Ruaj ndryshimet</button></p>
+
+  <h2>Foto nga eventet</h2>
+  <label for="ptitle">Emri i eventit (opsionale)</label><input id="ptitle" placeholder="p.sh. Dasma Ardit & Elda">
+  <label for="pfile">Zgjidh foto (mund të zgjedhësh disa)</label>
+  <input type="file" id="pfile" accept="image/*" multiple>
+  <p style="margin-top:12px"><button id="add">Shto foto</button></p>
+  <div id="list" style="margin-top:20px"></div>
+</div>
+<div id="msg"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const F=['name','bio','services','message','phone','whatsapp','instagram','tiktok'];
+let CODE=localStorage.getItem('mdcode')||'',S=null;
+const say=t=>{const m=$('#msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',3000)};
+
+async function api(body){
+  const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:CODE,...body})});
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.error||'Gabim');
+  return j;
+}
+function fill(){
+  F.forEach(f=>$('#'+f).value=S[f]||'');
+  $('#logoPrev').src=S.logo;
+  const l=$('#list');l.innerHTML='';
+  S.gallery.forEach(p=>{
+    const d=document.createElement('div');d.className='ph';
+    const i=document.createElement('img');i.src=p.url;
+    const t=document.createElement('input');t.value=p.title||'';t.placeholder='Emri i eventit';t.onchange=()=>{p.title=t.value};
+    const b=document.createElement('button');b.className='sm del';b.textContent='Fshi';
+    b.onclick=async()=>{if(!confirm('Ta fshij këtë foto?'))return;
+      try{S=(await api({action:'delete',id:p.id})).settings;fill();say('U fshi')}catch(e){say(e.message)}};
+    d.append(i,t,b);l.append(d);
+  });
+}
+async function login(){
+  try{const j=await api({action:'login'});S=j.settings;localStorage.setItem('mdcode',CODE);
+    $('#login').style.display='none';$('#app').style.display='block';fill()}
+  catch(e){$('#lerr').textContent=e.message;localStorage.removeItem('mdcode')}
+}
+$('#enter').onclick=()=>{CODE=$('#code').value;login()};
+$('#code').onkeydown=e=>{if(e.key==='Enter')$('#enter').click()};
+if(CODE)login();
+
+function resize(file,max,type){
+  return new Promise((res,rej)=>{
+    const img=new Image(),u=URL.createObjectURL(file);
+    img.onload=()=>{
+      const k=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      const x=c.getContext('2d');
+      if(type==='image/jpeg'){x.fillStyle='#000';x.fillRect(0,0,c.width,c.height)}
+      x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      res(c.toDataURL(type,.85));
+    };
+    img.onerror=()=>rej(new Error('Foto nuk hapet'));img.src=u;
+  });
+}
+$('#save').onclick=async()=>{
+  const s={};F.forEach(f=>s[f]=$('#'+f).value);s.gallery=S.gallery;s.logo=S.logo;
+  try{S=(await api({action:'save',settings:s})).settings;fill();say('U ruajt')}catch(e){say(e.message)}
+};
+$('#logoFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{say('Po ngarkohet...');const d=await resize(f,900,'image/png');
+    S=(await api({action:'upload',kind:'logo',dataUrl:d})).settings;fill();say('Logo u ndryshua')}catch(x){say(x.message)}
+  e.target.value='';
+};
+$('#add').onclick=async()=>{
+  const files=[...$('#pfile').files];if(!files.length)return say('Zgjidh një foto');
+  try{
+    for(let i=0;i<files.length;i++){
+      say(`Po ngarkohet ${i+1}/${files.length}...`);
+      const d=await resize(files[i],1400,'image/jpeg');
+      S=(await api({action:'upload',title:$('#ptitle').value,dataUrl:d})).settings;
+    }
+    $('#pfile').value='';$('#ptitle').value='';fill();say('Fotot u shtuan');
+  }catch(x){say(x.message)}
+};
+</script>
+</body>
+</html>

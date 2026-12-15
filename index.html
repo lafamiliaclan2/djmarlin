@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DJ Marlin Event | Muzikë & Organizim Eventesh</title>
+<meta name="description" content="DJ Marlin Event: muzikë dhe organizim eventesh për dasma, fejesa, ditëlindje dhe matura. Rezervo datën tënde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06030f;--panel:#110a24;--line:#2a1d4d;--violet:#8b5cf6;--cyan:#22d3ee;--pink:#e879f9;--text:#f3effc;--mute:#a79cc4;
+--head:'Unbounded',system-ui,sans-serif;--body:'Outfit',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:400 1.05rem/1.6 var(--body);overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h2{font:700 clamp(1.4rem,4vw,2rem)/1.2 var(--head);margin-bottom:28px}
+section{padding:72px 0}
+
+/* Splash */
+#splash{position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .7s,visibility .7s}
+#splash.out{opacity:0;visibility:hidden}
+#splash img{width:min(70vw,340px);animation:spin 3s cubic-bezier(.45,.05,.3,1) forwards;mix-blend-mode:screen}
+#splash b{font:700 clamp(1.1rem,5vw,1.8rem)/1 var(--head);letter-spacing:.08em;animation:spin 3s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(1080deg)}}
+
+/* Hero */
+header.top{position:sticky;top:0;z-index:10;background:rgba(6,3,15,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;height:58px}
+header.top b{font:700 .95rem var(--head)}
+nav{display:flex;gap:18px;font-size:.95rem}
+nav a{text-decoration:none;color:var(--mute)}
+nav a:hover{color:var(--cyan)}
+.hero{text-align:center;padding:48px 0 64px;position:relative}
+.hero img{width:min(78vw,380px);margin:0 auto;mix-blend-mode:screen}
+.hero h1{font:700 clamp(1.7rem,7vw,3.2rem)/1.1 var(--head);margin:8px 0 18px;letter-spacing:.02em}
+.bio{color:var(--mute);white-space:pre-line;max-width:34ch;margin:0 auto 28px;font-size:1.15rem}
+.eq{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:44px;margin-top:44px}
+.eq i{width:6px;border-radius:3px;background:linear-gradient(var(--cyan),var(--violet));animation:eq 1.1s ease-in-out infinite alternate}
+@keyframes eq{from{height:8px}to{height:44px}}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;border:0;border-radius:999px;padding:14px 28px;font:600 1rem var(--body);cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(90deg,var(--violet),var(--pink));transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.alt{background:transparent;border:1.5px solid var(--cyan);color:var(--cyan)}
+.btn.wa{background:#1fa855}
+
+/* Services */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{border:1px solid var(--line);background:var(--panel);padding:9px 18px;border-radius:999px}
+
+/* Gallery */
+.grid{columns:3 220px;column-gap:12px}
+.grid figure{break-inside:avoid;margin-bottom:12px;position:relative;cursor:zoom-in;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.grid img{width:100%}
+.grid figcaption{position:absolute;inset:auto 0 0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:.9rem}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+#lb.on{display:flex}
+#lb img{max-height:88vh;border-radius:10px}
+
+/* Booking */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;max-width:620px}
+.card label.t{display:block;font-weight:600;margin:0 0 10px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.types input{position:absolute;opacity:0}
+.types label{border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:.15s}
+.types input:checked+span{color:#fff}
+.types label:has(input:checked){border-color:var(--cyan);background:rgba(34,211,238,.12)}
+.types label:has(input:focus-visible){outline:2px solid var(--cyan)}
+input[type=date]{width:100%;background:var(--bg);color:var(--text);border:1.5px solid var(--line);border-radius:14px;padding:13px;font:inherit;margin-bottom:24px;color-scheme:dark}
+.err{color:#ff8fa3;min-height:1.4em;margin-bottom:10px}
+
+/* Contact */
+.contact{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.contact a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;text-decoration:none}
+.contact a:hover{border-color:var(--violet)}
+.contact small{display:block;color:var(--mute)}
+.contact strong{font-size:1.1rem}
+footer{border-top:1px solid var(--line);padding:26px 0 calc(26px + env(safe-area-inset-bottom));text-align:center;color:var(--mute);font-size:.9rem}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);background:var(--cyan);color:#001;padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:60;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:560px){nav a:nth-child(n+3){display:none}}
+@media (prefers-reduced-motion:reduce){#splash img,#splash b,.eq i{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="splash" aria-hidden="true">
+  <img id="sLogo" src="/api?img=default-logo" alt="">
+  <b id="sName">DJ MARLIN EVENT</b>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <b class="nm">DJ MARLIN EVENT</b>
+    <nav><a href="#foto">Foto</a><a href="#rezervo">Rezervo</a><a href="#kontakt">Kontakt</a></nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap hero">
+  <img id="hLogo" src="/api?img=default-logo" alt="Logo DJ Marlin Event">
+  <h1 class="nm">DJ MARLIN EVENT</h1>
+  <p class="bio" id="bio"></p>
+  <div class="btns">
+    <a class="btn" href="#rezervo">Rezervo datën</a>
+    <a class="btn alt" id="igBtn" href="https://instagram.com/dj_marlin_event" target="_blank" rel="noopener">Instagram</a>
+  </div>
+  <div class="eq" aria-hidden="true"></div>
+</div>
+
+<section id="sherbime"><div class="wrap">
+  <h2>Ofrojmë shërbim për</h2>
+  <div class="chips" id="services"></div>
+</div></section>
+
+<section id="foto"><div class="wrap">
+  <h2>Foto nga eventet</h2>
+  <div class="grid" id="gallery"></div>
+</div></section>
+
+<section id="rezervo"><div class="wrap">
+  <h2>Rezervo</h2>
+  <div class="card">
+    <span class="t" style="display:block;font-weight:600;margin-bottom:10px">Lloji i eventit</span>
+    <div class="types">
+      <label><input type="radio" name="lloji" value="Dasëm"><span>Dasëm</span></label>
+      <label><input type="radio" name="lloji" value="Fejesë"><span>Fejesë</span></label>
+      <label><input type="radio" name="lloji" value="Ditëlindje"><span>Ditëlindje</span></label>
+      <label><input type="radio" name="lloji" value="Minimatur/Matur"><span>Minimatur/Matur</span></label>
+    </div>
+    <label class="t" for="data" style="display:block;font-weight:600;margin-bottom:10px">Data e eventit</label>
+    <input type="date" id="data">
+    <p class="err" id="err" role="alert"></p>
+    <div class="btns" style="justify-content:flex-start">
+      <button class="btn wa" id="sendWa">Dërgo në WhatsApp</button>
+      <button class="btn alt" id="sendIg">Dërgo në Instagram</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="kontakt"><div class="wrap">
+  <h2>Kontakt</h2>
+  <div class="contact">
+    <a id="cIg" href="#" target="_blank" rel="noopener"><small>Instagram</small><strong></strong></a>
+    <a id="cPh" href="#"><small>Telefon</small><strong></strong></a>
+    <a id="cTt" href="#" target="_blank" rel="noopener"><small>TikTok</small><strong></strong></a>
+  </div>
+</div></section>
+</main>
+
+<footer>© <span id="yr"></span> DJ Marlin Event</footer>
+<div id="lb"><img alt=""></div>
+<div id="toast"></div>
+
+<script>
+const D={name:"DJ MARLIN EVENT",logo:"/api?img=default-logo",bio:"Muzikë & Organizim Eventesh\nDasma | Ditëlindje | Fejesa\nAtmosferë • Energji • Cilësi\nMuzika juaj, emocionet tona!",
+services:"Dasma, Fejesa, Ditëlindje, Natë Valle, Përcjellje Nuse, Xhirim profesional me kamerë, Xhirim me dron",
+message:"Përshëndetje Dj Marlin, dëshiroj të rezervoj në datën {data} për llojin {lloji}.",
+phone:"068 21 20 820",whatsapp:"355682120820",instagram:"dj_marlin_event",tiktok:"dj_marlin_event",gallery:[]};
+let S=D;
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3500)};
+
+// equalizer bars
+$('.eq').innerHTML=Array.from({length:21},(_, i)=>`<i style="animation-delay:${(i*0.13%1).toFixed(2)}s;animation-duration:${(0.8+(i%5)*0.15).toFixed(2)}s"></i>`).join('');
+$('#yr').textContent=new Date().getFullYear();
+$('#data').min=new Date().toISOString().slice(0,10);
+
+function render(){
+  document.querySelectorAll('.nm').forEach(e=>e.textContent=S.name);
+  $('#sName').textContent=S.name;
+  $('#sLogo').src=S.logo;$('#hLogo').src=S.logo;
+  $('#bio').textContent=S.bio;
+  $('#services').innerHTML='';
+  S.services.split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>{const e=document.createElement('span');e.textContent=s;$('#services').append(e)});
+  const g=$('#gallery');g.innerHTML='';
+  if(!S.gallery.length){g.style.columns='1';g.innerHTML='<p class="empty">Fotot nga eventet shfaqen këtu së shpejti.</p>'}
+  else{g.style.columns='';S.gallery.forEach(p=>{
+    const f=document.createElement('figure'),i=document.createElement('img');
+    i.src=p.url;i.alt=p.title||'Event';i.loading='lazy';f.append(i);
+    if(p.title){const c=document.createElement('figcaption');c.textContent=p.title;f.append(c)}
+    f.onclick=()=>{$('#lb img').src=p.url;$('#lb').classList.add('on')};g.append(f)})}
+  const ig=`https://instagram.com/${S.instagram}`;
+  $('#igBtn').href=ig;
+  $('#cIg').href=ig;$('#cIg strong').textContent='@'+S.instagram;
+  $('#cPh').href='tel:+'+S.whatsapp;$('#cPh strong').textContent=S.phone;
+  $('#cTt').href=`https://www.tiktok.com/@${S.tiktok}`;$('#cTt strong').textContent='@'+S.tiktok;
+}
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+
+function buildMsg(){
+  const l=document.querySelector('input[name=lloji]:checked'),d=$('#data').value;
+  if(!l){$('#err').textContent='Zgjidh llojin e eventit.';return null}
+  if(!d){$('#err').textContent='Zgjidh datën e eventit.';return null}
+  $('#err').textContent='';
+  const [y,m,dd]=d.split('-');
+  return S.message.replace('{data}',`${dd}.${m}.${y}`).replace('{lloji}',l.value);
+}
+$('#sendWa').onclick=()=>{const m=buildMsg();if(m)window.open(`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(m)}`,'_blank')};
+$('#sendIg').onclick=async()=>{
+  const m=buildMsg();if(!m)return;
+  try{await navigator.clipboard.writeText(m);toast('Mesazhi u kopjua. Ngjite në chat dhe dërgoje.')}catch{toast('Hap chatin dhe shkruaj: '+m)}
+  setTimeout(()=>window.open(`https://ig.me/m/${S.instagram}`,'_blank'),900);
+};
+
+// Load settings, then splash for 3 seconds
+render();
+fetch('/api').then(r=>r.ok?r.json():D).then(s=>{S={...D,...s};render()}).catch(()=>{});
+setTimeout(()=>$('#splash').classList.add('out'),3000);
+</script>
+</body>
+</html>
